@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../utils/formatDate';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+
+<BaseLayout title="Notes" description="Personal notes and learnings on software engineering.">
+  <h1 class="page-title">Ayrbox Notes</h1>
+  <p class="page-subtitle">Logs of things I learn and build as a software engineer.</p>
+
+  <ul class="note-list">
+    {
+      notes.map((note) => (
+        <li class="note-item">
+          <article>
+            <time class="note-date" datetime={note.data.date.toISOString()}>
+              {formatDate(note.data.date)}
+            </time>
+            <h2 class="note-title">
+              <a href={`/notes/${note.id}`}>{note.data.title}</a>
+            </h2>
+            {note.data.description && (
+              <p class="note-excerpt">{note.data.description}</p>
+            )}
+            <div class="note-meta-row">
+              <a class="read-more" aria-label={`Read ${note.data.title}`} href={`/notes/${note.id}`}>
+                Read more &rarr;
+              </a>
+              {note.data.tags.length > 0 && (
+                <div class="tags">
+                  {note.data.tags.map((tag) => (
+                    <span class="tag">#{tag}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
