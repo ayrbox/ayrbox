@@ -1,29 +1,22 @@
 ---
 title: 200K+ PDF Invoice in 24 Hours
 date: 2025-01-28
+description: "Alright, I admit it sounds like a clickbait title, but hear me out; that's exactly what happened."
 image: /240k-pdf-banner.png
-tags: system-design system pdf fastify typescript redis
+tags:
+  - system-design
+  - system
+  - pdf
+  - fastify
+  - typescript
+  - redis
 ---
-
-# 200K+ PDF Invoice in 24 Hours
 
 Alright, I admit it sounds like a clickbait title, but hear me out; that's exactly what happened.
 
----
-::: tip TLDR
-I worked on a backend side project that generated 240,000+ PDF invoices in a 24-hour test. All services were built using Fastify, with Postgres, Redis and other services running as Docker containers on my local dev machine.
-:::
+> **TLDR:** I worked on a backend side project that generated 240,000+ PDF invoices in a 24-hour test. All services were built using Fastify, with Postgres, Redis and other services running as Docker containers on my local dev machine.
 
-
-
-::: info Publish in Linkedin
-This blog was originally [publish in linkedin](https://www.linkedin.com/pulse/200k-pdf-invoice-24-hours-sabin-raj-dangol-yxvye/)
-on 19 May, 2024 before my personal site was up and running.
-:::
-
-
-
-[[TOC]]
+> **Publish in LinkedIn:** This blog was originally [publish in linkedin](https://www.linkedin.com/pulse/200k-pdf-invoice-24-hours-sabin-raj-dangol-yxvye/) on 19 May, 2024 before my personal site was up and running.
 
 ## Background
 Throughout my career as a software engineer, I have encountered many systems requiring
@@ -44,8 +37,8 @@ logic involved, for simplicity, let's assume each timesheet corresponds to a sin
 
 To streamline this process, I chose an event-driven architecture and a microservice pattern.
 
-|![System Design](/aster-system-design.png)| 
-|:--:| 
+|![System Design](/aster-system-design.png)|
+|:--:|
 | *System Design* |
 
 The timesheet service serves as the entry point to the system, providing an API for
@@ -60,12 +53,12 @@ operational process of the system.
 ## Tech Stack
 1. **Fastify** to create services as recently read Fastify book and I enjoyed working with it very much.
 1. **Redis** as message broker running as docker container. Potentially will be replaced by valkey.io
-1. **Postgres** as database running as docker container. 
+1. **Postgres** as database running as docker container.
 1. **Prometheus** for to collect metrics and running as docker container.
 1. **Grafana** dashboard also running as docker container to present metrics visually.
 1. **Prisma** as an ORM.
 1. **BullMQ**: A redis based message queue.
-1. **FakerJS** and **RosieJS** to generate fake data for testing. 
+1. **FakerJS** and **RosieJS** to generate fake data for testing.
 1. **Locust** for running the load test.
 
 ## Timesheet Service
@@ -76,7 +69,7 @@ endpoint is hit (without any payload), a timesheet is generated and stored in da
 Once stored, timesheet_created event is registered. For detail with message queue, I've
 used bullmq.
 
-## Invoice Service 
+## Invoice Service
 
 It's very similar to the timesheet service, except it doesn't have any HTTP endpoints.
 Instead, it subscribes to the message queue for the timesheet_created event. When the
@@ -94,7 +87,7 @@ page and load in chromium, after it is rendered then save the page as PDF in as 
 as you do in chromium based browser. Handling those things are made easy with puppeteer.
 The service then stored the pdf file from chromium stream to the file stream. For now its
 stored the file is a folder but cloud storage like S3 would be a ideal choice for real
-application. 
+application.
 
 This service, also built with Fastify, subscribes to the invoice_created event. For PDF
 generation, I used Chromium (specifically Puppeteer). The key is to create the invoice
@@ -125,16 +118,15 @@ invoices created. Initially, I doubted my configuration, but upon checking the
 files, I confirmed the astonishing number of PDFs generated. This unexpected
 outcome prompted me to share my experience.
 
-
 ## Further works
 
 **Message Queue Event**: Ideally, message event could have been created using
 Postgres database notification instead of application code. This makes sure the
-system is resilient in case timesheet has been recorded using service or channels. 
+system is resilient in case timesheet has been recorded using service or channels.
 
 Although, BullMQ is better choice for this proejct, **Kafka** could have been better
 suited for real world project. Features like message durability, message replay
-and scalability would kafka attractive choice. 
+and scalability would kafka attractive choice.
 
 Ideally, PDF file should be stored in any cloud storage like **S3**. Cloud storage
 simply makes is easy to securely store and share files.
@@ -151,4 +143,3 @@ Conceptualizing and actively working on a system are distinct experiences. Along
 the way, you encounter numerous unexpected challenges that you hadn't anticipated.
 The outcomes of these projects often bring surprises and excitement, altering your
 perspective and fueling your passion and enthusiasm as a software engineer.
-

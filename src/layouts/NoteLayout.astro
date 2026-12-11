@@ -1,0 +1,102 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate } from '../utils/formatDate';
+
+interface NavNote {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  date: Date;
+  description?: string;
+  image?: string;
+  tags?: string[];
+  headings?: MarkdownHeading[];
+  prev?: NavNote;
+  next?: NavNote;
+}
+
+const {
+  title,
+  date,
+  description,
+  image,
+  tags = [],
+  headings = [],
+  prev,
+  next,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<BaseLayout title={title} description={description} image={image}>
+  <a class="back-link" href="/notes">&larr; Back to Notes</a>
+
+  <article>
+    <header class="article-header">
+      <time class="note-date" datetime={date.toISOString()}>
+        {formatDate(date)}
+      </time>
+      <h1>{title}</h1>
+      {
+        tags.length > 0 && (
+          <div class="tags">
+            {tags.map((tag) => (
+              <span class="tag">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      image && (
+        <img class="article-banner" src={image} alt={title} loading="eager" />
+      )
+    }
+
+    {
+      tocHeadings.length >= 2 && (
+        <details class="toc" open>
+          <summary>Table of Contents</summary>
+          <ul>
+            {tocHeadings.map((heading) => (
+              <li class={`depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    {
+      (prev || next) && (
+        <nav class="post-nav" aria-label="Adjacent notes">
+          {prev ? (
+            <a class="post-nav-link" href={`/notes/${prev.id}`}>
+              <span class="post-nav-label">&larr; Older</span>
+              <span class="post-nav-title">{prev.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {next && (
+            <a class="post-nav-link post-nav-next" href={`/notes/${next.id}`}>
+              <span class="post-nav-label">Newer &rarr;</span>
+              <span class="post-nav-title">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

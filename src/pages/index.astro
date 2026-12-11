@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { formatDate } from '../utils/formatDate';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1 class="hero-title">{SITE.title}</h1>
+    <p class="hero-tagline">{SITE.tagline}</p>
+    <p class="hero-description">{SITE.description}</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/notes">View Notes &rarr;</a>
+      <a class="btn btn-secondary" href="/about">About Me</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="recent-notes">
+    <div class="section-header">
+      <h2 id="recent-notes" class="section-title">Recent Notes</h2>
+      <a class="section-link" href="/notes">All notes &rarr;</a>
+    </div>
+
+    <ul class="note-list">
+      {
+        notes.map((note) => (
+          <li class="note-item">
+            <article>
+              <time class="note-date" datetime={note.data.date.toISOString()}>
+                {formatDate(note.data.date)}
+              </time>
+              <h3 class="note-title">
+                <a href={`/notes/${note.id}`}>{note.data.title}</a>
+              </h3>
+              {note.data.description && (
+                <p class="note-excerpt">{note.data.description}</p>
+              )}
+              <a class="read-more" href={`/notes/${note.id}`}>
+                Read more &rarr;
+              </a>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
