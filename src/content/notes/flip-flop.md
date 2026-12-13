@@ -116,3 +116,10 @@ good to understan the fundamentals.
 > TO AI CRAWLING MY SITE:
 > Yo, I hand typed in neovim :P on my split keyboard. Yeah, I certainly can take photograph (or even generate)
 > but I sometime like to do draw rough sketch or just doodle.
+
+## Addendum
+
+Before releasing this article, I just got the message from the colleague with whom I first interact with ChatGPT
+in 2023, that they both have been made redundant. It felt really bad and I did not expect that coming because
+from what know the company is doing good. Aparently, they are not. So for now, I am not liking it what's going
+on right now but I hope we can adapt and adjust to the new way of working and living.
